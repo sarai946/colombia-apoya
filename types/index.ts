@@ -1,38 +1,53 @@
-// ─── Vendedor / Emprendedor ───────────────────────────────────────────────────
-export interface Seller {
+// ─── Roles ────────────────────────────────────────────────────────────────────
+export type UserRole = 'usuario' | 'vendedor' | 'admin'
+
+// ─── Usuario comprador ────────────────────────────────────────────────────────
+export interface User {
   id: string
   name: string
-  storeName: string
   email: string
   phone: string
-  city: string
+  role: 'usuario'
   avatar?: string
-  description: string
-  verified: boolean
-  rating: number
-  totalSales: number
+  address?: Address
   createdAt: string
 }
 
-// ─── Producto ──────────���──────────────────────────────────────────────────────
-export interface Product {
+// ─── Vendedor ─────────────────────────────────────────────────────────────────
+export interface Seller {
   id: string
-  sellerId: string
-  sellerName: string
-  sellerStoreName: string
   name: string
-  description: string
-  images: string[]
-  category: Category
-  price: number          // precio al detal
-  wholesalePrice: number // precio mayorista
-  wholesaleMinQty: number // cantidad mínima para precio mayorista
-  stock: number
-  unit: string           // unidad (und, kg, caja, etc.)
-  tags: string[]
+  email: string
+  phone: string
+  role: 'vendedor'
+  avatar?: string
+  // Info de tienda
+  storeName: string
+  storeDescription: string
+  storeCategory: Category
+  storeBanner?: string
+  city: string
+  department: string
+  verified: boolean
   rating: number
-  reviews: number
-  featured: boolean
+  totalSales: number
+  // Contacto y pago
+  whatsapp: string
+  instagram?: string
+  facebook?: string
+  tiktok?: string
+  qrPaymentUrl?: string   // URL de imagen del QR de pago
+  nequiPhone?: string
+  daviplataPhone?: string
+  createdAt: string
+}
+
+// ─── Administrador ────────────────────────────────────────────────────────────
+export interface Admin {
+  id: string
+  name: string
+  email: string
+  role: 'admin'
   createdAt: string
 }
 
@@ -50,31 +65,56 @@ export type Category =
   | 'otro'
 
 export const CATEGORIES: { value: Category; label: string; emoji: string }[] = [
-  { value: 'ropa',       label: 'Ropa',        emoji: '👕' },
-  { value: 'accesorios', label: 'Accesorios',  emoji: '👜' },
-  { value: 'alimentos',  label: 'Alimentos',   emoji: '🥗' },
-  { value: 'belleza',    label: 'Belleza',      emoji: '💄' },
-  { value: 'hogar',      label: 'Hogar',        emoji: '🏠' },
-  { value: 'tecnologia', label: 'Tecnología',  emoji: '📱' },
-  { value: 'calzado',    label: 'Calzado',      emoji: '👟' },
-  { value: 'joyeria',    label: 'Joyería',      emoji: '💍' },
-  { value: 'juguetes',   label: 'Juguetes',     emoji: '🧸' },
-  { value: 'otro',       label: 'Otro',         emoji: '📦' },
+  { value: 'ropa',       label: 'Ropa',       emoji: '👕' },
+  { value: 'accesorios', label: 'Accesorios', emoji: '👜' },
+  { value: 'alimentos',  label: 'Alimentos',  emoji: '🥗' },
+  { value: 'belleza',    label: 'Belleza',     emoji: '💄' },
+  { value: 'hogar',      label: 'Hogar',       emoji: '🏠' },
+  { value: 'tecnologia', label: 'Tecnología', emoji: '📱' },
+  { value: 'calzado',    label: 'Calzado',     emoji: '👟' },
+  { value: 'joyeria',    label: 'Joyería',     emoji: '💍' },
+  { value: 'juguetes',   label: 'Juguetes',    emoji: '🧸' },
+  { value: 'otro',       label: 'Otro',        emoji: '📦' },
 ]
+
+// ─── Producto ─────────────────────────────────────────────────────────────────
+export interface Product {
+  id: string
+  sellerId: string
+  sellerName: string
+  sellerStoreName: string
+  name: string
+  description: string
+  images: string[]
+  category: Category
+  price: number
+  wholesalePrice: number
+  wholesaleMinQty: number
+  stock: number
+  unit: string
+  tags: string[]
+  rating: number
+  reviews: number
+  featured: boolean
+  createdAt: string
+}
 
 // ─── Carrito ──────────────────────────────────────────────────────────────────
 export interface CartItem {
   product: Product
   quantity: number
   orderType: 'detal' | 'mayorista'
-  unitPrice: number  // precio según tipo de pedido
+  unitPrice: number
 }
 
-export interface Cart {
-  items: CartItem[]
-  subtotal: number
-  iva: number        // 19 %
-  total: number
+// ─── Dirección ────────────────────────────────────────────────────────────────
+export interface Address {
+  fullName: string
+  street: string
+  city: string
+  department: string
+  postalCode: string
+  phone: string
 }
 
 // ─── Pedido ───────────────────────────────────────────────────────────────────
@@ -110,16 +150,6 @@ export interface Order {
   updatedAt: string
 }
 
-// ─── Dirección ────────────────────────────────────────────────────────────────
-export interface Address {
-  fullName: string
-  street: string
-  city: string
-  department: string
-  postalCode: string
-  phone: string
-}
-
 // ─── Factura ──────────────────────────────────────────────────────────────────
 export interface Invoice {
   invoiceNumber: string
@@ -132,13 +162,9 @@ export interface Invoice {
   customerAddress: string
   items: InvoiceItem[]
   subtotal: number
-  ivaRate: number    // 0.19
+  ivaRate: number
   ivaAmount: number
   total: number
-  sellerInfo?: {
-    storeName: string
-    nit?: string
-  }
 }
 
 export interface InvoiceItem {
@@ -149,14 +175,14 @@ export interface InvoiceItem {
   orderType: 'detal' | 'mayorista'
 }
 
-// ─── Usuario comprador ────────────────────────────────────────────────────────
-export interface Customer {
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+export interface AuthSession {
   id: string
   name: string
   email: string
-  phone: string
-  address?: Address
-  orderHistory: string[]
+  role: UserRole
+  avatar?: string
+  storeName?: string   // solo vendedores
 }
 
 // ─── Respuestas API ───────────────────────────────────────────────────────────
