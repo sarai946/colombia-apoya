@@ -15,7 +15,14 @@ export default function ProductPage() {
   const router = useRouter()
   const addItem = useCartStore(s => s.addItem)
 
+  // Hooks siempre primero — antes de cualquier return condicional
+  const [qty, setQty] = useState(1)
+  const [orderType, setOrderType] = useState<'detal' | 'mayorista'>('detal')
+  const [activeImg, setActiveImg] = useState(0)
+
   const product = PRODUCTS.find(p => p.id === id)
+
+  // Guard — después de todos los hooks
   if (!product) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center">
@@ -27,10 +34,6 @@ export default function ProductPage() {
 
   const seller = SELLERS.find(s => s.id === product.sellerId)
   const related = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4)
-
-  const [qty, setQty] = useState(1)
-  const [orderType, setOrderType] = useState<'detal' | 'mayorista'>('detal')
-  const [activeImg, setActiveImg] = useState(0)
 
   const isWholesale = orderType === 'mayorista'
   const unitPrice = isWholesale && qty >= product.wholesaleMinQty ? product.wholesalePrice : product.price
@@ -68,21 +71,14 @@ export default function ProductPage() {
             <Image
               src={product.images[activeImg]}
               alt={product.name}
-              fill
-              className="object-cover"
-              unoptimized
+              fill className="object-cover" unoptimized
             />
           </div>
           {product.images.length > 1 && (
             <div className="flex gap-2">
               {product.images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveImg(i)}
-                  className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition ${
-                    activeImg === i ? 'border-orange-500' : 'border-transparent'
-                  }`}
-                >
+                <button key={i} onClick={() => setActiveImg(i)}
+                  className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition ${activeImg === i ? 'border-orange-500' : 'border-transparent'}`}>
                   <Image src={img} alt="" fill className="object-cover" unoptimized />
                 </button>
               ))}
@@ -93,7 +89,7 @@ export default function ProductPage() {
         {/* Detalles */}
         <div className="flex flex-col gap-4">
           <div>
-            <Link href={`/vendedor`} className="text-sm text-orange-500 font-medium hover:underline">
+            <Link href={`/tienda/${product.sellerId}`} className="text-sm text-orange-500 font-medium hover:underline">
               {product.sellerStoreName}
             </Link>
             <h1 className="text-2xl font-bold text-gray-900 mt-1">{product.name}</h1>
@@ -111,21 +107,13 @@ export default function ProductPage() {
           <div className="bg-gray-50 rounded-2xl p-4">
             <p className="text-sm font-semibold text-gray-700 mb-3">Tipo de pedido:</p>
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => setOrderType('detal')}
-                className={`py-2.5 rounded-xl text-sm font-medium border-2 transition ${
-                  orderType === 'detal' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-200 text-gray-600'
-                }`}
-              >
+              <button onClick={() => setOrderType('detal')}
+                className={`py-2.5 rounded-xl text-sm font-medium border-2 transition ${orderType === 'detal' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-200 text-gray-600'}`}>
                 Al Detal<br />
                 <span className="font-bold text-base">{formatCOP(product.price)}</span>
               </button>
-              <button
-                onClick={() => setOrderType('mayorista')}
-                className={`py-2.5 rounded-xl text-sm font-medium border-2 transition ${
-                  orderType === 'mayorista' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'
-                }`}
-              >
+              <button onClick={() => setOrderType('mayorista')}
+                className={`py-2.5 rounded-xl text-sm font-medium border-2 transition ${orderType === 'mayorista' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'}`}>
                 Por Mayor<br />
                 <span className="font-bold text-base">{formatCOP(product.wholesalePrice)}</span>
                 <span className="block text-xs opacity-70">mín. {product.wholesaleMinQty} {product.unit}</span>
@@ -178,16 +166,13 @@ export default function ProductPage() {
           {/* Garantías */}
           <div className="grid grid-cols-3 gap-2 text-center text-xs text-gray-500">
             <div className="flex flex-col items-center gap-1">
-              <Shield className="w-5 h-5 text-green-500" />
-              Pago seguro
+              <Shield className="w-5 h-5 text-green-500" /> Pago seguro
             </div>
             <div className="flex flex-col items-center gap-1">
-              <Truck className="w-5 h-5 text-blue-500" />
-              Envío nacional
+              <Truck className="w-5 h-5 text-blue-500" /> Envío nacional
             </div>
             <div className="flex flex-col items-center gap-1">
-              <Package className="w-5 h-5 text-orange-500" />
-              Factura IVA incluido
+              <Package className="w-5 h-5 text-orange-500" /> Factura IVA
             </div>
           </div>
         </div>
@@ -196,7 +181,7 @@ export default function ProductPage() {
       {/* Descripción + Vendedor */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
         <div className="md:col-span-2">
-          <h2 className="text-lg font-bold mb-3">Descripción del producto</h2>
+          <h2 className="text-lg font-bold mb-3">Descripción</h2>
           <p className="text-gray-600 leading-relaxed">{product.description}</p>
           {product.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-4">
@@ -209,14 +194,8 @@ export default function ProductPage() {
         {seller && (
           <div className="card p-4">
             <div className="flex items-center gap-3 mb-3">
-              <Image
-                src={seller.avatar || 'https://i.pravatar.cc/80'}
-                alt={seller.name}
-                width={48}
-                height={48}
-                className="rounded-full"
-                unoptimized
-              />
+              <Image src={seller.avatar || 'https://i.pravatar.cc/80'} alt={seller.name}
+                width={48} height={48} className="rounded-full" unoptimized />
               <div>
                 <div className="flex items-center gap-1">
                   <p className="font-semibold text-sm">{seller.storeName}</p>
@@ -235,7 +214,10 @@ export default function ProductPage() {
                 <p className="text-gray-500">Ventas</p>
               </div>
             </div>
-            <p className="text-xs text-gray-500">{seller.description}</p>
+            <Link href={`/tienda/${seller.id}`}
+              className="w-full flex items-center justify-center gap-1 py-2 bg-orange-50 text-orange-600 text-xs font-semibold rounded-xl hover:bg-orange-100 transition">
+              <Store className="w-3 h-3" /> Ver tienda completa
+            </Link>
           </div>
         )}
       </div>
