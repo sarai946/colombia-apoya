@@ -28,7 +28,26 @@ const EMPTY_PRODUCT = {
 export default function VendedorPage() {
   const { session } = useAuthStore()
 
-  // Si no está logueado como vendedor
+  const [tab, setTab] = useState<Tab>('resumen')
+  const [form, setForm] = useState(EMPTY_PRODUCT)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [myProducts, setMyProducts] = useState<Product[]>(
+    PRODUCTS.filter(p => p.sellerId === (SELLERS.find(s => s.id === session?.id) || SELLERS[0]).id)
+  )
+  const [profile, setProfile] = useState<Partial<Seller>>(() => {
+    const s = SELLERS.find(s => s.id === session?.id) || SELLERS[0]
+    return {
+      storeName: s.storeName, storeDescription: s.storeDescription,
+      storeCategory: s.storeCategory, city: s.city, department: s.department,
+      whatsapp: s.whatsapp, instagram: s.instagram || '',
+      facebook: s.facebook || '', tiktok: s.tiktok || '',
+      nequiPhone: s.nequiPhone || '', daviplataPhone: s.daviplataPhone || '',
+      qrPaymentUrl: s.qrPaymentUrl || '',
+    }
+  })
+
+  // Guard — DESPUÉS de todos los hooks
   if (!session || session.role !== 'vendedor') {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
@@ -41,31 +60,6 @@ export default function VendedorPage() {
   }
 
   const DEMO_SELLER = SELLERS.find(s => s.id === session.id) || SELLERS[0]
-
-  const [tab, setTab] = useState<Tab>('resumen')
-  const [myProducts, setMyProducts] = useState<Product[]>(
-    PRODUCTS.filter(p => p.sellerId === DEMO_SELLER.id)
-  )
-  const [form, setForm] = useState(EMPTY_PRODUCT)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-
-  // Perfil de tienda
-  const [profile, setProfile] = useState<Partial<Seller>>({
-    storeName: DEMO_SELLER.storeName,
-    storeDescription: DEMO_SELLER.storeDescription,
-    storeCategory: DEMO_SELLER.storeCategory,
-    city: DEMO_SELLER.city,
-    department: DEMO_SELLER.department,
-    whatsapp: DEMO_SELLER.whatsapp,
-    instagram: DEMO_SELLER.instagram || '',
-    facebook: DEMO_SELLER.facebook || '',
-    tiktok: DEMO_SELLER.tiktok || '',
-    nequiPhone: DEMO_SELLER.nequiPhone || '',
-    daviplataPhone: DEMO_SELLER.daviplataPhone || '',
-    qrPaymentUrl: DEMO_SELLER.qrPaymentUrl || '',
-  })
-
   const totalRevenue = myProducts.reduce((acc, p) => acc + p.price * Math.floor(p.reviews * 0.6), 0)
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {

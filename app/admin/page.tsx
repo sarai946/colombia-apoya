@@ -26,6 +26,15 @@ const MOCK_USERS = [
 export default function AdminPage() {
   const { session } = useAuthStore()
 
+  // Todos los hooks primero
+  const [tab, setTab] = useState<Tab>('resumen')
+  const [sellers, setSellers] = useState<Seller[]>(SELLERS)
+  const [products, setProducts] = useState<Product[]>(PRODUCTS)
+  const [searchTienda, setSearchTienda] = useState('')
+  const [searchProducto, setSearchProducto] = useState('')
+  const [searchUsuario, setSearchUsuario] = useState('')
+
+  // Guard — DESPUÉS de todos los hooks
   if (!session || session.role !== 'admin') {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
@@ -36,13 +45,6 @@ export default function AdminPage() {
       </div>
     )
   }
-
-  const [tab, setTab] = useState<Tab>('resumen')
-  const [sellers, setSellers] = useState<Seller[]>(SELLERS)
-  const [products, setProducts] = useState<Product[]>(PRODUCTS)
-  const [searchTienda, setSearchTienda] = useState('')
-  const [searchProducto, setSearchProducto] = useState('')
-  const [searchUsuario, setSearchUsuario] = useState('')
 
   function toggleVerify(sellerId: string) {
     setSellers(prev => prev.map(s =>
