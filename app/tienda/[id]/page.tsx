@@ -14,7 +14,8 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 
 export default function TiendaPage() {
-  const { id } = useParams()
+  const params = useParams<{ id: string }>()
+  const id = params.id
   const seller = SELLERS.find(s => s.id === id)
   const [showQR, setShowQR] = useState(false)
 

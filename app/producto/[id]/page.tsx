@@ -11,7 +11,8 @@ import toast from 'react-hot-toast'
 import ProductCard from '@/components/ProductCard'
 
 export default function ProductPage() {
-  const { id } = useParams()
+  const params = useParams<{ id: string }>()
+  const id = params.id
   const router = useRouter()
   const addItem = useCartStore(s => s.addItem)
 

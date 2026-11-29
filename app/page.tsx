@@ -11,7 +11,6 @@ import ProductCard from '@/components/ProductCard'
 // ── Tarjeta de tienda ──────────────────────────────────────────────────────────
 function StoreCard({ seller }: { seller: Seller }) {
   const storeProducts = PRODUCTS.filter(p => p.sellerId === seller.id)
-  const totalStock = storeProducts.reduce((acc, p) => acc + p.stock, 0)
 
   return (
     <Link href={`/tienda/${seller.id}`} className="group card hover:shadow-lg transition-shadow duration-300 flex flex-col overflow-hidden">
